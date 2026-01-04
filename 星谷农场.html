@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星谷农场 - 网页版农场模拟游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            line-height: 1.6;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #34495e;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            background-color: #27ae60;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid #2ecc71;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #f1c40f;
+            text-shadow: 3px 3px 0 #7d6608;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ecf0f1;
+            font-style: italic;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 15px;
+        }
+        
+        .game-section {
+            flex: 3;
+            min-width: 300px;
+            padding: 15px;
+        }
+        
+        .info-section {
+            flex: 2;
+            min-width: 250px;
+            padding: 15px;
+            background-color: #3d566e;
+            border-radius: 8px;
+            margin-left: 10px;
+        }
+        
+        h2 {
+            color: #f1c40f;
+            border-bottom: 2px solid #f1c40f;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        h3 {
+            color: #2ecc71;
+            margin: 15px 0 10px;
+        }
+        
+        .game-area {
+            background-color: #4a6b8a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #2ecc71;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background-color: #3d566e;
+            color: #ecf0f1;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background-color: #4a6b8a;
+        }
+        
+        .tab.active {
+            background-color: #2ecc71;
+            color: #2c3e50;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 15px;
+            background-color: #3d566e;
+            border-radius: 0 0 8px 8px;
+            min-height: 400px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .farm-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .plot {
+            width: 100%;
+            height: 60px;
+            background-color: #8b7355;
+            border: 2px solid #6b4f37;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.2s;
+        }
+        
+        .plot:hover {
+            transform: scale(1.05);
+            background-color: #9c805e;
+        }
+        
+        .plot.empty {
+            background-color: #8b7355;
+        }
+        
+        .plot.seeded {
+            background-color: #27ae60;
+        }
+        
+        .plot.growing {
+            background-color: #2ecc71;
+        }
+        
+        .plot.ready {
+            background-color: #f1c40f;
+        }
+        
+        .social-list {
+            list-style-type: none;
+        }
+        
+        .social-list li {
+            padding: 10px;
+            background-color: #4a6b8a;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .social-list li:hover {
+            background-color: #56799e;
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            background-color: #ecf0f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        
+        .npc-name {
+            font-weight: bold;
+            color: #f1c40f;
+        }
+        
+        .npc-description {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+        }
+        
+        .action-button {
+            padding: 10px 15px;
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .action-button:hover {
+            background-color: #d35400;
+            transform: translateY(-2px);
+        }
+        
+        .action-button:disabled {
+            background-color: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .inventory {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .inventory-item {
+            padding: 10px;
+            background-color: #4a6b8a;
+            border-radius: 5px;
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .item-count {
+            font-weight: bold;
+            color: #f1c40f;
+            font-size: 1.2rem;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #3d566e;
+            border-radius: 8px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            color: #f1c40f;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+        }
+        
+        .tutorial-step {
+            background-color: #4a6b8a;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #f1c40f;
+        }
+        
+        .tutorial-step h4 {
+            color: #f1c40f;
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: #bdc3c7;
+            font-size: 0.9rem;
+            border-top: 2px solid #27ae60;
+        }
+        
+        .game-intro {
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        
+        .highlight {
+            color: #f1c40f;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .info-section {
+                margin-left: 0;
+                margin-top: 20px;
+            }
+            
+            .farm-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .farm-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .action-button {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>星谷农场</h1>
+            <p class="subtitle">一个宁静的乡村生活等待着你！种植作物，结交朋友，打造你的梦想农场。</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="game-section">
+                <div class="game-area">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="farm">农场</button>
+                        <button class="tab" data-tab="social">社交</button>
+                        <button class="tab" data-tab="inventory">背包</button>
+                    </div>
+                    
+                    <div id="farm" class="tab-content active">
+                        <h3>你的农场</h3>
+                        <p>点击空地种植，点击已种植的作物进行浇水或收获。</p>
+                        
+                        <div class="action-buttons">
+                            <button id="plant-btn" class="action-button">种植胡萝卜</button>
+                            <button id="water-btn" class="action-button" disabled>浇水</button>
+                            <button id="harvest-btn" class="action-button" disabled>收获</button>
+                        </div>
+                        
+                        <div class="farm-grid" id="farm-grid">
+                            <!-- 农场地块将通过JavaScript生成 -->
+                        </div>
+                        
+                        <div class="game-stats">
+                            <div class="stat">
+                                <div class="stat-value" id="day-count">1</div>
+                                <div class="stat-label">游戏天数</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="gold-count">100</div>
+                                <div class="stat-label">金币</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="energy-count">100</div>
+                                <div class="stat-label">能量</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="social" class="tab-content">
+                        <h3>星谷镇居民</h3>
+                        <p>与镇上的居民互动，增进友谊！</p>
+                        
+                        <ul class="social-list">
+                            <li>
+                                <div class="avatar">👨‍🌾</div>
+                                <div>
+                                    <div class="npc-name">老农夫杰克</div>
+                                    <div class="npc-description">镇上的老农夫，他会给你提供种植建议。</div>
+                                    <div>友好度: <span id="farmer-friendship">5</span>/10</div>
+                                </div>
+                                <button class="action-button" style="margin-left: auto;" onclick="talkToNPC('farmer')">交谈</button>
+                            </li>
+                            <li>
+                                <div class="avatar">👩‍🍳</div>
+                                <div>
+                                    <div class="npc-name">厨师玛丽</div>
+                                    <div class="npc-description">小镇餐馆的厨师，喜欢新鲜的农产品。</div>
+                                    <div>友好度: <span id="chef-friendship">3</span>/10</div>
+                                </div>
+                                <button class="action-button" style="margin-left: auto;" onclick="talkToNPC('chef')">交谈</button>
+                            </li>
+                            <li>
+                                <div class="avatar">👨‍🔧</div>
+                                <div>
+                                    <div class="npc-name">铁匠汤姆</div>
+                                    <div class="npc-description">镇上的铁匠，可以为你升级工具。</div>
+                                    <div>友好度: <span id="blacksmith-friendship">1</span>/10</div>
+                                </div>
+                                <button class="action-button" style="margin-left: auto;" onclick="talkToNPC('blacksmith')">交谈</button>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div id="inventory" class="tab-content">
+                        <h3>背包</h3>
+                        <p>你拥有的物品：</p>
+                        
+                        <div class="inventory">
+                            <div class="inventory-item">
+                                <div>🥕</div>
+                                <div>胡萝卜种子</div>
+                                <div class="item-count" id="carrot-seeds">5</div>
+                            </div>
+                            <div class="inventory-item">
+                                <div>🌽</div>
+                                <div>玉米种子</div>
+                                <div class="item-count" id="corn-seeds">3</div>
+                            </div>
+                            <div class="inventory-item">
+                                <div>🍅</div>
+                                <div>番茄种子</div>
+                                <div class="item-count" id="tomato-seeds">2</div>
+                            </div>
+                            <div class="inventory-item">
+                                <div>🥕</div>
+                                <div>胡萝卜</div>
+                                <div class="item-count" id="carrots">0</div>
+                            </div>
+                            <div class="inventory-item">
+                                <div>🌽</div>
+                                <div>玉米</div>
+                                <div class="item-count" id="corn">0</div>
+                            </div>
+                            <div class="inventory-item">
+                                <div>🍅</div>
+                                <div>番茄</div>
+                                <div class="item-count" id="tomatoes">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>游戏简介</h2>
+                <div class="game-intro">
+                    <p>欢迎来到<strong class="highlight">星谷农场</strong>！这是一款农场模拟游戏，灵感来自《星露谷物语》。</p>
+                    <p>你继承了祖父在星谷镇的老旧农场，带着爷爷留下的工具，你开始了新的乡村生活。</p>
+                    <p>在这款游戏中，你可以：</p>
+                    <ul>
+                        <li>种植和收获各种作物</li>
+                        <li>与镇上的居民建立友谊</li>
+                        <li>管理你的农场，打造梦想家园</li>
+                        <li>探索星谷镇的秘密</li>
+                    </ul>
+                    <p>每天你都有有限的能量来完成工作，所以请合理规划你的农场活动！</p>
+                </div>
+                
+                <h2>游戏教程</h2>
+                <div class="tutorial-step">
+                    <h4>1. 开始种植</h4>
+                    <p>点击农场上空的土地，然后点击"种植"按钮来种植作物。每种作物需要不同的生长时间。</p>
+                </div>
+                
+                <div class="tutorial-step">
+                    <h4>2. 浇水与照顾</h4>
+                    <p>作物需要每天浇水才能生长。点击已种植的作物，然后点击"浇水"按钮。注意：浇水会消耗能量！</p>
+                </div>
+                
+                <div class="tutorial-step">
+                    <h4>3. 收获作物</h4>
+                    <p>当作物完全成熟时，它们会变成金黄色。点击成熟的作物，然后点击"收获"按钮来收获并添加到你的库存中。</p>
+                </div>
+                
+                <div class="tutorial-step">
+                    <h4>4. 与NPC互动</h4>
+                    <p>前往"社交"标签，与镇上的居民交谈。提高友好度可以解锁特殊奖励和剧情！</p>
+                </div>
+                
+                <div class="tutorial-step">
+                    <h4>5. 管理资源</h4>
+                    <p>注意你的能量和金币。能量每天会恢复，但你也可以通过睡觉（结束一天）来完全恢复能量。</p>
+                    <button id="sleep-btn" class="action-button" style="width:100%; margin-top:10px;">结束一天（睡觉）</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>星谷农场 - 网页版农场模拟游戏 | 灵感来自《星露谷物语》 | 仅供学习使用</p>
+            <p>游戏状态: <span id="game-status">运行中</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // 游戏状态变量
+        let gameState = {
+            day: 1,
+            gold: 100,
+            energy: 100,
+            selectedPlot: null,
+            selectedCrop: 'carrot',
+            plots: [],
+            npcFriendship: {
+                farmer: 5,
+                chef: 3,
+                blacksmith: 1
+            },
+            inventory: {
+                carrotSeeds: 5,
+                cornSeeds: 3,
+                tomatoSeeds: 2,
+                carrots: 0,
+                corn: 0,
+                tomatoes: 0
+            }
+        };
+        
+        // 初始化农场
+        function initializeFarm() {
+            const farmGrid = document.getElementById('farm-grid');
+            farmGrid.innerHTML = '';
+            
+            // 创建24个地块
+            for (let i = 0; i < 24; i++) {
+                const plot = document.createElement('div');
+                plot.className = 'plot empty';
+                plot.dataset.index = i;
+                plot.dataset.state = 'empty'; // empty, seeded, growing, ready
+                plot.dataset.crop = '';
+                plot.dataset.growth = '0';
+                
+                plot.addEventListener('click', () => selectPlot(i));
+                
+                farmGrid.appendChild(plot);
+                gameState.plots.push({
+                    state: 'empty',
+                    crop: '',
+                    growth: 0
+                });
+            }
+        }
+        
+        // 选择地块
+        function selectPlot(index) {
+            // 重置之前选中的地块样式
+            if (gameState.selectedPlot !== null) {
+                const prevPlot = document.querySelector(`.plot[data-index="${gameState.selectedPlot}"]`);
+                prevPlot.style.border = '2px solid #6b4f37';
+            }
+            
+            gameState.selectedPlot = index;
+            const plot = document.querySelector(`.plot[data-index="${index}"]`);
+            plot.style.border = '2px solid #f1c40f';
+            
+            // 更新按钮状态
+            const plotState = gameState.plots[index].state;
+            const plantBtn = document.getElementById('plant-btn');
+            const waterBtn = document.getElementById('water-btn');
+            const harvestBtn = document.getElementById('harvest-btn');
+            
+            plantBtn.disabled = (plotState !== 'empty');
+            waterBtn.disabled = (plotState === 'empty' || plotState === 'ready');
+            harvestBtn.disabled = (plotState !== 'ready');
+            
+            // 根据地块状态更新按钮文本
+            if (plotState === 'empty') {
+                plantBtn.textContent = `种植${getCropName(gameState.selectedCrop)}`;
+            }
+        }
+        
+        // 获取作物名称
+        function getCropName(cropType) {
+            switch(cropType) {
+                case 'carrot': return '胡萝卜';
+                case 'corn': return '玉米';
+                case 'tomato': return '番茄';
+                default: return '作物';
+            }
+        }
+        
+        // 获取作物种子数量
+        function getSeedCount(cropType) {
+            switch(cropType) {
+                case 'carrot': return gameState.inventory.carrotSeeds;
+                case 'corn': return gameState.inventory.cornSeeds;
+                case 'tomato': return gameState.inventory.tomatoSeeds;
+                default: return 0;
+            }
+        }
+        
+        // 消耗种子
+        function consumeSeed(cropType) {
+            switch(cropType) {
+                case 'carrot': 
+                    if (gameState.inventory.carrotSeeds > 0) {
+                        gameState.inventory.carrotSeeds--;
+                        updateInventoryDisplay();
+                        return true;
+                    }
+                    break;
+                case 'corn': 
+                    if (gameState.inventory.cornSeeds > 0) {
+                        gameState.inventory.cornSeeds--;
+                        updateInventoryDisplay();
+                        return true;
+                    }
+                    break;
+                case 'tomato': 
+                    if (gameState.inventory.tomatoSeeds > 0) {
+                        gameState.inventory.tomatoSeeds--;
+                        updateInventoryDisplay();
+                        return true;
+                    }
+                    break;
+            }
+            return false;
+        }
+        
+        // 种植作物
+        function plantCrop() {
+            if (gameState.selectedPlot === null) {
+                alert('请先选择一个地块！');
+                return;
+            }
+            
+            const plotIndex = gameState.selectedPlot;
+            
+            if (gameState.plots[plotIndex].state !== 'empty') {
+                alert('这个地块已经有作物了！');
+                return;
+            }
+            
+            if (getSeedCount(gameState.selectedCrop) <= 0) {
+                alert(`没有${getCropName(gameState.selectedCrop)}种子了！`);
+                return;
+            }
+            
+            // 消耗能量
+            if (!consumeEnergy(5)) {
+                alert('能量不足！');
+                return;
+            }
+            
+            // 消耗种子
+            if (!consumeSeed(gameState.selectedCrop)) {
+                alert('种子不足！');
+                return;
+            }
+            
+            // 更新地块状态
+            gameState.plots[plotIndex].state = 'seeded';
+            gameState.plots[plotIndex].crop = gameState.selectedCrop;
+            gameState.plots[plotIndex].growth = 0;
+            
+            // 更新显示
+            updatePlotDisplay(plotIndex);
+            selectPlot(plotIndex); // 刷新按钮状态
+            
+            // 更新游戏状态
+            updateGameStatus(`成功种植了${getCropName(gameState.selectedCrop)}！`);
+        }
+        
+        // 浇水
+        function waterCrop() {
+            if (gameState.selectedPlot === null) {
+                alert('请先选择一个地块！');
+                return;
+            }
+            
+            const plotIndex = gameState.selectedPlot;
+            const plot = gameState.plots[plotIndex];
+            
+            if (plot.state === 'empty' || plot.state === 'ready') {
+                alert('这个地块不需要浇水！');
+                return;
+            }
+            
+            // 消耗能量
+            if (!consumeEnergy(3)) {
+                alert('能量不足！');
+                return;
+            }
+            
+            // 更新生长进度
+            plot.growth += 1;
+            
+            // 检查是否成熟
+            if (plot.growth >= 3) {
+                plot.state = 'ready';
+                updateGameStatus(`作物已经成熟，可以收获了！`);
+            } else {
+                plot.state = 'growing';
+                updateGameStatus(`为作物浇水，生长进度：${plot.growth}/3`);
+            }
+            
+            // 更新显示
+            updatePlotDisplay(plotIndex);
+            selectPlot(plotIndex); // 刷新按钮状态
+        }
+        
+        // 收获作物
+        function harvestCrop() {
+            if (gameState.selectedPlot === null) {
+                alert('请先选择一个地块！');
+                return;
+            }
+            
+            const plotIndex = gameState.selectedPlot;
+            const plot = gameState.plots[plotIndex];
+            
+            if (plot.state !== 'ready') {
+                alert('这个地块的作物还没有成熟！');
+                return;
+            }
+            
+            // 消耗能量
+            if (!consumeEnergy(2)) {
+                alert('能量不足！');
+                return;
+            }
+            
+            // 收获作物
+            const cropType = plot.crop;
+            let goldEarned = 0;
+            
+            switch(cropType) {
+                case 'carrot':
+                    gameState.inventory.carrots++;
+                    goldEarned = 20;
+                    break;
+                case 'corn':
+                    gameState.inventory.corn++;
+                    goldEarned = 30;
+                    break;
+                case 'tomato':
+                    gameState.inventory.tomatoes++;
+                    goldEarned = 25;
+                    break;
+            }
+            
+            // 增加金币
+            gameState.gold += goldEarned;
+            
+            // 重置地块
+            plot.state = 'empty';
+            plot.crop = '';
+            plot.growth = 0;
+            
+            // 更新显示
+            updatePlotDisplay(plotIndex);
+            updateInventoryDisplay();
+            updateGoldDisplay();
+            selectPlot(plotIndex); // 刷新按钮状态
+            
+            updateGameStatus(`收获了${getCropName(cropType)}，获得了${goldEarned}金币！`);
+        }
+        
+        // 消耗能量
+        function consumeEnergy(amount) {
+            if (gameState.energy >= amount) {
+                gameState.energy -= amount;
+                updateEnergyDisplay();
+                return true;
+            }
+            return false;
+        }
+        
+        // 睡觉结束一天
+        function sleep() {
+            // 恢复能量
+            gameState.energy = 100;
+            gameState.day++;
+            
+            // 随机事件：可能有一些作物枯萎
+            let witheredCount = 0;
+            for (let i = 0; i < gameState.plots.length; i++) {
+                const plot = gameState.plots[i];
+                if (plot.state === 'seeded' || plot.state === 'growing') {
+                    // 20%的几率作物会枯萎
+                    if (Math.random() < 0.2) {
+                        plot.state = 'empty';
+                        plot.crop = '';
+                        plot.growth = 0;
+                        witheredCount++;
+                        updatePlotDisplay(i);
+                    }
+                }
+            }
+            
+            // 更新显示
+            updateDayDisplay();
+            updateEnergyDisplay();
+            
+            let message = `第${gameState.day}天开始了！能量已恢复。`;
+            if (witheredCount > 0) {
+                message += ` 有${witheredCount}个作物因为没有浇水而枯萎了。`;
+            }
+            
+            updateGameStatus(message);
+        }
+        
+        // 与NPC交谈
+        function talkToNPC(npcType) {
+            if (!consumeEnergy(2)) {
+                alert('能量不足，无法与人交谈！');
+                return;
+            }
+            
+            let npcName = '';
+            let message = '';
+            
+            switch(npcType) {
+                case 'farmer':
+                    npcName = '老农夫杰克';
+                    message = '杰克说道："记得每天给作物浇水，它们才能长得又快又好！"';
+                    gameState.npcFriendship.farmer = Math.min(10, gameState.npcFriendship.farmer + 1);
+                    document.getElementById('farmer-friendship').textContent = gameState.npcFriendship.farmer;
+                    break;
+                case 'chef':
+                    npcName = '厨师玛丽';
+                    message = '玛丽说道："如果你有新鲜的蔬菜，可以卖给我，我会给你好价钱！"';
+                    gameState.npcFriendship.chef = Math.min(10, gameState.npcFriendship.chef + 1);
+                    document.getElementById('chef-friendship').textContent = gameState.npcFriendship.chef;
+                    break;
+                case 'blacksmith':
+                    npcName = '铁匠汤姆';
+                    message = '汤姆说道："我可以帮你升级农具，让你的农场工作更有效率。"';
+                    gameState.npcFriendship.blacksmith = Math.min(10, gameState.npcFriendship.blacksmith + 1);
+                    document.getElementById('blacksmith-friendship').textContent = gameState.npcFriendship.blacksmith;
+                    break;
+            }
+            
+            updateGameStatus(`与${npcName}交谈：${message}`);
+        }
+        
+        // 更新地块显示
+        function updatePlotDisplay(index) {
+            const plot = document.querySelector(`.plot[data-index="${index}"]`);
+            const plotData = gameState.plots[index];
+            
+            // 重置类
+            plot.className = 'plot';
+            
+            // 添加状态类
+            plot.classList.add(plotData.state);
+            
+            // 设置显示内容
+            let displayChar = '';
+            switch(plotData.state) {
+                case 'empty':
+                    displayChar = '';
+                    break;
+                case 'seeded':
+                    displayChar = '🌱';
+                    break;
+                case 'growing':
+                    displayChar = '🌿';
+                    break;
+                case 'ready':
+                    displayChar = '🌟';
+                    break;
+            }
+            
+            plot.textContent = displayChar;
+            
+            // 更新数据属性
+            plot.dataset.state = plotData.state;
+            plot.dataset.crop = plotData.crop;
+            plot.dataset.growth = plotData.growth;
+        }
+        
+        // 更新库存显示
+        function updateInventoryDisplay() {
+            document.getElementById('carrot-seeds').textContent = gameState.inventory.carrotSeeds;
+            document.getElementById('corn-seeds').textContent = gameState.inventory.cornSeeds;
+            document.getElementById('tomato-seeds').textContent = gameState.inventory.tomatoSeeds;
+            document.getElementById('carrots').textContent = gameState.inventory.carrots;
+            document.getElementById('corn').textContent = gameState.inventory.corn;
+            document.getElementById('tomatoes').textContent = gameState.inventory.tomatoes;
+        }
+        
+        // 更新金币显示
+        function updateGoldDisplay() {
+            document.getElementById('gold-count').textContent = gameState.gold;
+        }
+        
+        // 更新能量显示
+        function updateEnergyDisplay() {
+            document.getElementById('energy-count').textContent = gameState.energy;
+        }
+        
+        // 更新天数显示
+        function updateDayDisplay() {
+            document.getElementById('day-count').textContent = gameState.day;
+        }
+        
+        // 更新游戏状态消息
+        function updateGameStatus(message) {
+            document.getElementById('game-status').textContent = message;
+        }
+        
+        // 切换作物类型
+        function switchCrop(cropType) {
+            gameState.selectedCrop = cropType;
+            const plantBtn = document.getElementById('plant-btn');
+            plantBtn.textContent = `种植${getCropName(cropType)}`;
+            
+            if (gameState.selectedPlot !== null) {
+                const plotState = gameState.plots[gameState.selectedPlot].state;
+                if (plotState === 'empty') {
+                    plantBtn.disabled = false;
+                }
+            }
+        }
+        
+        // 初始化游戏
+        function initializeGame() {
+            initializeFarm();
+            
+            // 设置标签切换
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.dataset.tab;
+                    
+                    // 隐藏所有标签内容
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // 移除所有标签的active类
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    
+                    // 显示选中的标签内容
+                    document.getElementById(tabId).classList.add('active');
+                    tab.classList.add('active');
+                });
+            });
+            
+            // 设置按钮事件
+            document.getElementById('plant-btn').addEventListener('click', plantCrop);
+            document.getElementById('water-btn').addEventListener('click', waterCrop);
+            document.getElementById('harvest-btn').addEventListener('click', harvestCrop);
+            document.getElementById('sleep-btn').addEventListener('click', sleep);
+            
+            // 设置作物选择按钮
+            document.querySelectorAll('.crop-select').forEach(button => {
+                button.addEventListener('click', function() {
+                    switchCrop(this.dataset.crop);
+                });
+            });
+            
+            // 初始化显示
+            updateInventoryDisplay();
+            updateGoldDisplay();
+            updateEnergyDisplay();
+            updateDayDisplay();
+            updateGameStatus('欢迎来到星谷农场！选择一个地块开始种植吧！');
+        }
+        
+        // 页面加载完成后初始化游戏
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+</body>
+</html>
